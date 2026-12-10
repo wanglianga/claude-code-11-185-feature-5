@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>听证更正接收控制台 · 主持端</title>
+<style>
+  :root{--ink:#1f2733;--muted:#5d6b7e;--line:#dce3ec;--bg:#f4f6fa;--brand:#0d3f7c;--brand2:#1457a8;
+    --ok:#137a3d;--ok-bg:#e7f6ec;--warn:#9a6200;--warn-bg:#fff4dd;--danger:#b42318;--danger-bg:#fdeceb;
+    --card:#fff;--shadow:0 1px 3px rgba(16,32,56,.08),0 8px 24px rgba(16,32,56,.06)}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;line-height:1.6}
+  header{background:linear-gradient(135deg,#0a2f5e,var(--brand2));color:#fff;padding:14px 20px}
+  .wrap{max-width:980px;margin:0 auto}
+  header .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  header h1{font-size:18px;margin:0}
+  header .sub{font-size:12.5px;opacity:.85}
+  main{max-width:980px;margin:22px auto 60px;padding:0 16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:22px 24px;margin-bottom:16px}
+  h2{font-size:17px;margin:0 0 14px}
+  label{display:block;font-size:13.5px;font-weight:650;margin:12px 0 4px}
+  input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;font-size:14.5px;font-family:inherit;background:#fff;color:var(--ink)}
+  input:focus,select:focus,textarea:focus{outline:2px solid #bcd4f5;border-color:var(--brand2)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .row3{display:grid;grid-template-columns:1.5fr .75fr .75fr;gap:14px}
+  select{min-width:0}
+  .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+  .btn{display:inline-block;border:0;cursor:pointer;border-radius:9px;padding:10px 20px;font-size:14.5px;font-weight:700;text-decoration:none}
+  .btn-primary{background:var(--brand2);color:#fff}.btn-primary:hover{background:var(--brand)}
+  .btn-ok{background:var(--ok);color:#fff}.btn-ok:hover{filter:brightness(.95)}
+  .btn-ghost{background:#eef2f8;color:var(--brand);border:1px solid var(--line)}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .login-box{max-width:420px;margin:40px auto}
+  .err{color:var(--danger);font-size:13.5px;margin-top:8px;min-height:20px}
+  .toast{position:fixed;right:20px;bottom:20px;max-width:420px;background:#10243f;color:#fff;border-radius:12px;padding:14px 18px;font-size:14px;box-shadow:var(--shadow);opacity:0;transform:translateY(10px);transition:.25s;pointer-events:none}
+  .toast.show{opacity:1;transform:translateY(0)}
+  .toast.ok{background:#0c5c2e}.toast.err{background:#8a1c12}
+  .rec{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0;background:#fbfcfe}
+  .rec[data-status="received"]{border-left:5px solid #d99a16;background:var(--warn-bg)}
+  .rec[data-status="published"]{border-left:5px solid var(--ok);background:var(--ok-bg)}
+  .rec-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+  .rec-id{font-weight:800;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px}
+  .badge{border-radius:999px;padding:2px 12px;font-size:12.5px;font-weight:700}
+  .badge.received{background:#fbe7bd;color:var(--warn)}
+  .badge.published{background:#cdeed8;color:var(--ok)}
+  .rec-body{font-size:14px;margin:8px 0;color:#33405a}
+  .rec-body .times{font-size:17px;font-weight:800}
+  .rec-body s{color:var(--danger)} .rec-body b{color:var(--ok)}
+  .rec a{font-size:13px;word-break:break-all}
+  .state-line{font-size:14px;background:#f7f9fc;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:6px}
+  .state-line code{background:#eef2f8;border-radius:6px;padding:1px 7px;font-weight:800;color:var(--brand)}
+  .muted{color:var(--muted);font-size:13px}
+  [hidden]{display:none!important}
+  @media(max-width:640px){.row,.row3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div style="font-size:22px">🛠️</div>
+    <div>
+      <h1>听证答复更正接收控制台（主持端 · 内部）</h1>
+      <div class="sub">接收“关闭时间 20:00 → 19:00”更正 · 待核实 / 确认发布 · 旧快照证据链接自动留存</div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="card login-box" data-testid="host-login-card">
+    <h2>主持人登录</h2>
+    <label for="username">账号</label>
+    <input id="username" data-testid="host-username" autocomplete="username" value="host">
+    <label for="password">密码</label>
+    <input id="password" data-testid="host-password" type="password" autocomplete="current-password" placeholder="Hearing-2026!">
+    <div class="err" data-testid="host-login-error"></div>
+    <div class="btns">
+      <button type="button" class="btn btn-primary" data-testid="host-login-btn">登录</button>
+    </div>
+    <p class="muted" style="margin-top:14px">测试账号 host / Hearing-2026!（与三入口演示共用主持端令牌）。</p>
+  </section>
+
+  <section data-testid="correction-console" hidden>
+    <section class="card">
+      <h2>当前结论与更正接收</h2>
+      <div class="state-line" data-testid="correction-current-state">正在读取当前结论…</div>
+      <div class="row3">
+        <div>
+          <label for="agenda">议项</label>
+          <select id="agenda" data-testid="correction-agenda"></select>
+        </div>
+        <div>
+          <label for="oldTime">当前已确认时刻（原值）</label>
+          <input id="oldTime" data-testid="correction-old-time" readonly value="20:00">
+        </div>
+        <div>
+          <label for="newTime">更正为（新时刻）</label>
+          <input id="newTime" data-testid="correction-new-time" value="19:00">
+        </div>
+      </div>
+      <label for="reason">更正依据 / 答复说明</label>
+      <textarea id="reason" data-testid="correction-reason" rows="3">经听证答复复核，幸福里片区城市更新方案听证会“听证报名暨书面意见提交”的关闭时间由 20:00 更正为 19:00；旧公告第一版原文作为历史证据封存。</textarea>
+      <div class="btns">
+        <button type="button" class="btn btn-ghost" data-testid="correction-intake-btn">① 接收为待核实更正</button>
+        <button type="button" class="btn btn-ok" data-testid="correction-publish-btn">② 接收并直接发布更正</button>
+        <button type="button" class="btn btn-ghost" data-testid="correction-logout-btn">退出登录</button>
+      </div>
+      <div class="err" data-testid="form-error"></div>
+      <p class="muted">“接收为待核实”后，居民当前入口会提示“暂不能确认，请等待”；在下方记录中点击“确认发布”后，当前入口即切换为 19:00。历史证据入口始终保留 20:00 旧全文。</p>
+    </section>
+
+    <section class="card">
+      <h2>更正记录与证据链接</h2>
+      <div data-testid="correction-records"><p class="muted">加载中…</p></div>
+    </section>
+  </section>
+</main>
+
+<div class="toast" data-testid="correction-toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+  var TOKEN_KEY = 'hearing-correction-host-token';
+  var state = { token: localStorage.getItem(TOKEN_KEY) || '', agendas: [], current: null };
+
+  function $(t, root) { return (root || document).querySelector('[data-testid="' + t + '"]'); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+  function fmtTime(iso) {
+    if (!iso) return '—';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return esc(iso);
+    try {
+      return new Intl.DateTimeFormat('zh-CN', {
+        timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
+      }).format(d).replace(/\//g, '-');
+    } catch (_) { return esc(iso); }
+  }
+  function toast(msg, kind) {
+    var el = $('correction-toast');
+    el.textContent = msg;
+    el.className = 'toast show ' + (kind || '');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { el.className = 'toast ' + (kind || ''); }, 3600);
+  }
+  async function api(path, opts) {
+    opts = opts || {};
+    var headers = Object.assign({ 'Accept': 'application/json' }, opts.headers || {});
+    if (state.token) headers.Authorization = 'Bearer ' + state.token;
+    if (opts.body && typeof opts.body !== 'string') { headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(opts.body); }
+    var res = await fetch(path, Object.assign({}, opts, { headers: headers }));
+    var data = null;
+    try { data = await res.json(); } catch (_) { /* 非 JSON */ }
+    if (res.status === 401) { handleLogout('登录已失效，请重新登录'); throw new Error('未登录或令牌失效'); }
+    if (!res.ok) throw new Error((data && data.error) || ('HTTP ' + res.status));
+    return data;
+  }
+
+  function showConsole(on) {
+    $('host-login-card').hidden = on;
+    $('correction-console').hidden = !on;
+  }
+  function handleLogout(msg) {
+    state.token = '';
+    localStorage.removeItem(TOKEN_KEY);
+    showConsole(false);
+    $('host-login-error').textContent = msg || '';
+  }
+
+  async function doLogin() {
+    var username = $('host-username').value.trim();
+    var password = $('host-password').value;
+    $('host-login-error').textContent = '';
+    try {
+      var res = await fetch('/api/host/login', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ username: username, password: password }),
+      });
+      var data = await res.json();
+      if (!res.ok) throw new Error(data.error || '登录失败');
+      state.token = data.token;
+      localStorage.setItem(TOKEN_KEY, state.token);
+      showConsole(true);
+      await bootConsole();
+      toast('登录成功，欢迎主持端操作员', 'ok');
+    } catch (err) {
+      $('host-login-error').textContent = err.message;
+    }
+  }
+
+  function renderAgendas() {
+    var sel = $('correction-agenda');
+    sel.innerHTML = state.agendas.map(function (a) {
+      return '<option value="' + esc(a.id) + '">' + esc(a.title) + '（' + esc(a.id) + '）</option>';
+    }).join('');
+  }
+  async function loadCurrent() {
+    var agendaId = $('correction-agenda').value || 'agenda-xfl-update-2026';
+    var d = await api('/api/correction/current?agendaId=' + encodeURIComponent(agendaId));
+    state.current = d;
+    var line = $('correction-current-state');
+    if (d.state === 'confirmed' && d.conclusion) {
+      line.innerHTML = '当前状态：<b>已确认</b> · 关闭时间 <code data-testid="console-current-clock">' + esc(d.conclusion.closingClock) + '</code>'
+        + '（' + esc(d.conclusion.closingLabel) + '）'
+        + (d.conclusion.correctionId ? ' · 已应用更正 ' + esc(d.conclusion.correctionId) : ' · 尚未更正');
+      $('correction-old-time').value = d.conclusion.closingClock;
+    } else {
+      line.innerHTML = '当前状态：<b>待核实</b> · 已有更正 ' + esc((d.pending && d.pending.correctionId) || '') + ' 待确认发布；居民入口正在提示等待。';
+    }
+  }
+  function renderRecords(corrections) {
+    var wrap = $('correction-records');
+    if (!corrections.length) { wrap.innerHTML = '<p class="muted">暂无更正记录。</p>'; return; }
+    wrap.innerHTML = corrections.map(function (c) {
+      return '<div class="rec" data-testid="correction-record" data-status="' + esc(c.status) + '" data-cid="' + esc(c.id) + '">'
+        + '<div class="rec-head"><span class="rec-id">' + esc(c.id) + '</span>'
+        + '<span class="badge ' + esc(c.status) + '">' + (c.status === 'published' ? '已发布' : '待核实') + '</span></div>'
+        + '<div class="rec-body">'
+        + '<div class="times">关闭时间 <s>' + esc(c.fromClock) + '</s> → <b>' + esc(c.toClock) + '</b>（' + esc(c.agendaId) + '）</div>'
+        + '<div>依据：' + esc(c.reason) + '</div>'
+        + '<div class="muted">接收：' + fmtTime(c.receivedAt) + '　发布：' + fmtTime(c.publishedAt) + '　操作员：' + esc(c.operator) + '</div>'
+        + '<div style="margin-top:6px">历史证据链接：<a data-testid="record-evidence-link" href="' + esc(c.evidenceUrl) + '" target="_blank" rel="noopener">' + esc(c.evidenceUrl) + '</a></div>'
+        + (c.status === 'received'
+          ? '<div class="btns" style="margin-top:10px"><button type="button" class="btn btn-ok" data-testid="correction-confirm-btn" data-cid="' + esc(c.id) + '">确认发布该更正</button></div>'
+          : '')
+        + '</div></div>';
+    }).join('');
+  }
+  async function loadRecords() {
+    var d = await api('/api/correction/corrections');
+    renderRecords(d.corrections || []);
+  }
+  async function bootConsole() {
+    var a = await api('/api/correction/agendas');
+    state.agendas = a.agendas || [];
+    renderAgendas();
+    $('correction-agenda').value = a.defaultAgendaId || 'agenda-xfl-update-2026';
+    await Promise.all([loadCurrent(), loadRecords()]);
+  }
+
+  async function submit(mode) {
+    $('form-error').textContent = '';
+    var agendaId = $('correction-agenda').value;
+    var toClock = $('correction-new-time').value.trim();
+    var reason = $('correction-reason').value.trim();
+    var oldClock = $('correction-old-time').value.trim();
+    if (!/^\d{2}:\d{2}$/.test(toClock)) { $('form-error').textContent = '新时刻格式应为 HH:MM，例如 19:00'; return; }
+    var btn = mode === 'intake' ? $('correction-intake-btn') : $('correction-publish-btn');
+    btn.disabled = true;
+    try {
+      if (mode === 'intake') {
+        await api('/api/correction/intake', { method: 'POST', body: { agendaId: agendaId, toClock: toClock, reason: reason, fromClock: oldClock } });
+        toast('更正已接收，状态为“待核实”；居民当前入口将提示等待', 'ok');
+      } else {
+        var d = await api('/api/correction/publish', { method: 'POST', body: { agendaId: agendaId, toClock: toClock, reason: reason, fromClock: oldClock } });
+        toast('更正 ' + d.correction.id + ' 已发布：当前关闭时间 ' + d.current.conclusion.closingClock, 'ok');
+      }
+      await Promise.all([loadCurrent(), loadRecords()]);
+    } catch (err) {
+      $('form-error').textContent = err.message;
+      toast(err.message, 'err');
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  // 事件绑定
+  $('host-login-btn').addEventListener('click', doLogin);
+  $('host-password').addEventListener('keydown', function (e) { if (e.key === 'Enter') doLogin(); });
+  $('correction-intake-btn').addEventListener('click', function () { submit('intake'); });
+  $('correction-publish-btn').addEventListener('click', function () { submit('publish'); });
+  $('correction-logout-btn').addEventListener('click', function () { handleLogout(''); });
+  $('correction-agenda').addEventListener('change', function () { loadCurrent().catch(function (e) { $('form-error').textContent = e.message; }); });
+  document.addEventListener('click', async function (e) {
+    var btn = e.target.closest('[data-testid="correction-confirm-btn"]');
+    if (!btn) return;
+    var cid = btn.getAttribute('data-cid');
+    btn.disabled = true;
+    try {
+      await api('/api/correction/corrections/' + encodeURIComponent(cid) + '/confirm', { method: 'POST', body: { operator: 'host' } });
+      toast('更正 ' + cid + ' 已确认发布，当前入口切换为 19:00', 'ok');
+      await Promise.all([loadCurrent(), loadRecords()]);
+    } catch (err) {
+      $('form-error').textContent = err.message;
+      toast(err.message, 'err');
+      btn.disabled = false;
+    }
+  });
+
+  // 已存有令牌时尝试直接进入控制台。
+  if (state.token) {
+    showConsole(true);
+    bootConsole().catch(function () { handleLogout('登录已失效，请重新登录'); });
+  }
+})();
+</script>
+</body>
+</html>

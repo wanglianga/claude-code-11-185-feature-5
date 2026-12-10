@@ -11,6 +11,7 @@
     "capture": "node tools/capture.mjs",
     "diagnose": "node tools/diagnose.mjs",
     "verify": "node tools/run-demo.mjs",
+    "verify:correction": "node tools/verify-correction.mjs",
     "report": "node tools/metrics.mjs"
   },
   "dependencies": {

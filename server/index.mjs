@@ -17,6 +17,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { Store } from './store.mjs';
 import { currentRelease, runPublish } from './publish.mjs';
+import { CorrectionStore } from './correction-store.mjs';
+import { createCorrectionRouter, registerCorrectionPages } from './correction-routes.mjs';
 
 const PORTS = {
   official: Number(process.env.PORT_OFFICIAL ?? 8080),
@@ -29,6 +31,10 @@ const BUILD_DIR = path.resolve('build');
 const DIAG_DIR = path.resolve('diagnostics/captured');
 
 const store = new Store();
+
+// “关闭时间 20:00 → 19:00”更正专题：独立 JSON 存储与双范围入口。
+// 可用 CORRECTION_DB 指定数据文件（验证脚本使用独立临时库，避免污染演示数据）。
+const correctionStore = new CorrectionStore();
 
 /** 服务端内部复核规则（与主持端内部审核引擎同源规则）。 */
 const SERVER_FORBIDDEN = [
@@ -199,6 +205,17 @@ function apiRouter() {
 function makeApp(entry) {
   const app = express();
   app.use(express.json({ limit: '256kb' }));
+
+  // 更正专题 API（当前轻量结论 / 证据完整快照 / 主持端接收更正）。
+  app.use(
+    '/api/correction',
+    createCorrectionRouter(correctionStore, {
+      validToken: (token) => store.validToken(token),
+    }),
+  );
+  // 可独立打开的当前入口、历史证据入口、旧书签公告页与更正控制台。
+  registerCorrectionPages(app, correctionStore);
+
   app.use('/api', apiRouter());
 
   if (entry === 'host') {

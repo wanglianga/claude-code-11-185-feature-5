@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>当前办理入口 · 幸福里片区城市更新方案听证会</title>
+<style>
+  :root {
+    --ink: #1f2733; --muted: #5d6b7e; --line: #dce3ec; --bg: #f4f6fa;
+    --brand: #1457a8; --brand-dark: #0d3f7c; --ok: #137a3d; --ok-bg: #e7f6ec;
+    --warn: #9a6200; --warn-bg: #fff4dd; --danger: #b42318; --danger-bg: #fdeceb;
+    --card: #ffffff; --shadow: 0 1px 3px rgba(16, 32, 56, .08), 0 8px 24px rgba(16, 32, 56, .06);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    line-height: 1.6;
+  }
+  .topbar { background: linear-gradient(135deg, var(--brand-dark), var(--brand)); color: #fff; padding: 14px 20px; }
+  .topbar .wrap { max-width: 860px; margin: 0 auto; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .topbar .seal { width: 38px; height: 38px; border-radius: 8px; background: rgba(255,255,255,.16); display: grid; place-items: center; font-size: 20px; }
+  .topbar h1 { font-size: 18px; margin: 0; font-weight: 700; letter-spacing: .5px; }
+  .topbar .sub { font-size: 12.5px; opacity: .85; }
+  main { max-width: 860px; margin: 22px auto 60px; padding: 0 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding: 22px 24px; margin-bottom: 16px; }
+  .eyebrow { font-size: 12.5px; color: var(--brand); font-weight: 700; letter-spacing: 2px; }
+  h2.item-title { font-size: 22px; margin: 6px 0 4px; }
+  .item-meta { color: var(--muted); font-size: 13.5px; display: flex; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 4px; }
+  .item-meta code { background: #eef2f8; border: 1px solid var(--line); border-radius: 6px; padding: 1px 7px; font-size: 12.5px; color: var(--brand-dark); }
+  .status-region { min-height: 120px; }
+  .loading, .waiting, .error-box { display: flex; gap: 14px; align-items: flex-start; padding: 18px 4px; }
+  .spinner { width: 26px; height: 26px; border-radius: 50%; border: 3px solid #cfd9e8; border-top-color: var(--brand); animation: spin .9s linear infinite; flex: 0 0 auto; margin-top: 2px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading .t, .waiting .t { font-weight: 700; font-size: 16px; }
+  .loading .d, .waiting .d { color: var(--muted); font-size: 14px; margin-top: 2px; }
+  .waiting { background: var(--warn-bg); border: 1px solid #f0d9a8; border-radius: 12px; padding: 16px; }
+  .waiting .spinner { border-color: #ecd9ae; border-top-color: var(--warn); }
+  .waiting .t { color: var(--warn); }
+  .error-box { background: var(--danger-bg); border: 1px solid #f3c2bd; border-radius: 12px; padding: 16px; }
+  .error-box .t { color: var(--danger); font-weight: 700; }
+  .btn { display: inline-block; border: 0; cursor: pointer; border-radius: 9px; padding: 9px 18px; font-size: 14.5px; font-weight: 600; text-decoration: none; }
+  .btn-primary { background: var(--brand); color: #fff; }
+  .btn-primary:hover { background: var(--brand-dark); }
+  .btn-ghost { background: #eef2f8; color: var(--brand-dark); border: 1px solid var(--line); }
+  .conclusion { border: 2px solid #b9dcc6; background: linear-gradient(180deg, #f3fbf6, #ffffff); border-radius: 14px; padding: 20px 22px; }
+  .conclusion .confirmed-flag { display: inline-flex; align-items: center; gap: 7px; background: var(--ok-bg); color: var(--ok); border: 1px solid #bfe3cd; border-radius: 999px; padding: 3px 12px; font-size: 13px; font-weight: 700; }
+  .clock-block { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin: 14px 0 6px; }
+  .clock-label { font-size: 15px; color: var(--muted); }
+  .clock-value { font-size: 52px; line-height: 1.05; font-weight: 800; color: var(--brand-dark); font-variant-numeric: tabular-nums; letter-spacing: 1px; }
+  .clock-full { font-size: 15px; color: var(--ink); font-weight: 600; }
+  .elig { display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; padding: 5px 14px; font-size: 13.5px; font-weight: 700; margin: 8px 0 2px; }
+  .elig[data-status="open"] { background: var(--ok-bg); color: var(--ok); border: 1px solid #bfe3cd; }
+  .elig[data-status="closing-soon"] { background: var(--warn-bg); color: var(--warn); border: 1px solid #f0d9a8; }
+  .elig[data-status="closed"] { background: var(--danger-bg); color: var(--danger); border: 1px solid #f3c2bd; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
+  .correction-chip { margin-top: 14px; background: #eef4ff; border: 1px solid #c4d8f7; border-radius: 10px; padding: 12px 14px; font-size: 14px; color: #1c4a86; }
+  .correction-chip strong { color: var(--brand-dark); }
+  .correction-chip .arrow { font-weight: 800; padding: 0 4px; }
+  .section-title { font-size: 16px; font-weight: 700; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+  .section-title .tag { font-size: 11.5px; font-weight: 700; color: var(--muted); background: #eef2f8; border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; }
+  ul.materials { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  ul.materials li { border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; background: #fbfcfe; font-size: 14px; }
+  ul.materials .m-title { font-weight: 650; }
+  ul.materials .m-meta { color: var(--muted); font-size: 12.5px; margin-left: 8px; }
+  ul.materials .m-summary { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .scope-note { font-size: 13px; color: var(--muted); background: #f7f9fc; border-left: 3px solid var(--brand); border-radius: 0 8px 8px 0; padding: 10px 14px; margin: 12px 0 0; }
+  .entry-links { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  footer { max-width: 860px; margin: 0 auto; padding: 0 16px 40px; color: var(--muted); font-size: 12.5px; }
+  .metric-line { font-size: 12px; color: #93a1b5; margin-top: 10px; font-variant-numeric: tabular-nums; }
+  [hidden] { display: none !important; }
+  @media (max-width: 560px) { .clock-value { font-size: 42px; } .card { padding: 18px 16px; } }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <div class="seal" aria-hidden="true">🏛️</div>
+    <div>
+      <h1>当前办理入口 · 听证事项居民服务</h1>
+      <div class="sub">只展示已确认的当前结论 · 轻量资料 · 更正实时接收</div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="card" aria-labelledby="item-title">
+    <div class="eyebrow">CURRENT SERVICE ENTRY</div>
+    <h2 class="item-title" id="item-title" data-testid="agenda-title">正在载入议项…</h2>
+    <div class="item-meta">
+      <span>议项编号：<code data-testid="agenda-id">—</code></span>
+      <span data-testid="business-name"></span>
+      <span data-testid="venue"></span>
+    </div>
+
+    <div class="status-region" aria-live="polite">
+      <div class="loading" data-testid="current-loading">
+        <div class="spinner" aria-hidden="true"></div>
+        <div>
+          <div class="t">正在获取已确认的当前结论…</div>
+          <div class="d">本入口只读取轻量当前资料，不会加载旧公告全文。</div>
+        </div>
+      </div>
+
+      <div class="waiting" data-testid="current-pending" hidden>
+        <div class="spinner" aria-hidden="true"></div>
+        <div>
+          <div class="t">更正正在核实，暂不能确认当前办理时间</div>
+          <div class="d" data-testid="pending-detail">已收到更正请求，主持人确认发布前，本入口不把拟改时刻作为结论。请稍候，页面会自动刷新。</div>
+        </div>
+      </div>
+
+      <div class="error-box" data-testid="current-error" hidden>
+        <div aria-hidden="true" style="font-size:22px">⚠️</div>
+        <div style="flex:1">
+          <div class="t">暂时无法确认当前结论</div>
+          <div class="d" data-testid="error-detail">网络或服务异常，请稍后重试；在确认前请勿依据旧页面时间办理。</div>
+          <p style="margin:10px 0 0"><button type="button" class="btn btn-primary" data-testid="current-retry">重新获取</button></p>
+        </div>
+      </div>
+
+      <div class="conclusion" data-testid="current-conclusion" data-confirmed="false" hidden>
+        <span class="confirmed-flag"><span class="dot"></span>已确认的当前结论</span>
+        <div class="clock-block">
+          <span class="clock-label">报名暨书面意见提交<br>关闭时间（当前有效）</span>
+          <span class="clock-value" data-testid="current-closing-time">--:--</span>
+        </div>
+        <div class="clock-full" data-testid="current-closing-label"></div>
+        <div><span class="elig" data-testid="current-eligibility" data-status="open"><span class="dot"></span><span data-testid="eligibility-text"></span></span></div>
+
+        <div class="correction-chip" data-testid="correction-chip" hidden>
+          <div><strong>已接收听证答复更正并发布</strong>：关闭时间 <s data-testid="correction-from">20:00</s><span class="arrow">→</span><strong data-testid="correction-to">19:00</strong></div>
+          <div style="margin-top:4px">更正编号 <code data-testid="correction-id"></code>；发布时间 <span data-testid="correction-published"></span>。旧公告原文（20:00）作为历史证据封存，可经证据链接复原。</div>
+        </div>
+
+        <div class="entry-links">
+          <a class="btn btn-primary" data-testid="current-evidence-link" href="/evidence">查看历史证据入口（复原旧公告全文）</a>
+          <a class="btn btn-ghost" data-testid="current-oldnotice-link" href="/notice/agenda-xfl-update-2026">打开旧书签公告页</a>
+        </div>
+      </div>
+    </div>
+    <div class="metric-line" data-testid="metric-line"></div>
+  </section>
+
+  <section class="card" aria-labelledby="materials-title">
+    <h3 class="section-title" id="materials-title">现行办事资料（轻量索引）<span class="tag">current-light · 不含旧全文</span></h3>
+    <ul class="materials" data-testid="current-materials"></ul>
+    <p class="scope-note">读取范围说明：当前入口仅请求 <code>/api/correction/current</code> 等轻量接口与资料元数据；
+      旧版完整公告与全部资料正文属于历史证据，只能通过证据链接在“历史证据入口”按需调阅，当前查询不会取得历史全文。</p>
+  </section>
+</main>
+
+<footer>
+  幸福里片区城市更新工作专班 · 本页面为可独立打开的当前入口（无需登录，居民可用旧书签直接访问）。<br>
+  数据仅用于隔离演示与验收；账号与数据不作为生产配置。
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  var METRICS = (window.__CORRECTION_METRICS__ = { page: 'current', scriptStartMs: Math.round(performance.now()) });
+  var params = new URLSearchParams(location.search);
+  var AGENDA_ID = params.get('agendaId') || 'agenda-xfl-update-2026';
+  // 通过 file:// 直接打开本页时，回退到本机服务；HTTP 打开时一律同源相对路径。
+  var API_BASE = location.protocol === 'file:'
+    ? (localStorage.getItem('CORRECTION_API_BASE') || 'http://127.0.0.1:8080')
+    : '';
+  var lastRev = null;
+  var refreshTimer = null;
+  var inflight = false;
+
+  function $(testid) { return document.querySelector('[data-testid="' + testid + '"]'); }
+  function mark(name) { METRICS[name] = Math.round(performance.now()); }
+  function show(name) {
+    ['current-loading', 'current-pending', 'current-error', 'current-conclusion'].forEach(function (id) {
+      $(id).hidden = id !== name;
+    });
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (ch) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+    });
+  }
+  /** ISO 时间 → 北京时间 YYYY-MM-DD HH:mm（演示数据均为中国时区业务）。 */
+  function beijingTime(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso);
+    try {
+      return new Intl.DateTimeFormat('zh-CN', {
+        timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', hour12: false,
+      }).format(d).replace(/\//g, '-');
+    } catch (_) { return String(iso); }
+  }
+
+  function renderMaterials(materials) {
+    var ul = $('current-materials');
+    ul.innerHTML = (materials || []).map(function (m) {
+      return '<li data-testid="current-material-item">'
+        + '<span class="m-title">' + esc(m.title) + '</span>'
+        + '<span class="m-meta">' + esc(m.kind) + ' · ' + esc(m.version) + ' · ' + m.pages + ' 页 · 正文 ' + m.contentBytes + ' B（仅证据入口可读）</span>'
+        + '<div class="m-summary">' + esc(m.summary) + '</div></li>';
+    }).join('');
+  }
+
+  function renderConfirmed(d) {
+    $('agenda-title').textContent = d.agendaTitle;
+    $('agenda-id').textContent = d.agendaId;
+    $('business-name').textContent = '办理事项：' + d.businessName;
+    $('venue').textContent = '地点：' + d.venue;
+    var c = d.conclusion;
+    $('current-closing-time').textContent = c.closingClock;
+    $('current-closing-label').textContent = '关闭时刻：' + c.closingLabel;
+    var elig = $('current-eligibility');
+    elig.setAttribute('data-status', c.eligibility.status);
+    $('eligibility-text').textContent = c.eligibility.text;
+    if (c.correctionId) {
+      $('correction-chip').hidden = false;
+      $('correction-from').textContent = c.correctedFromClock || '20:00';
+      $('correction-to').textContent = c.closingClock;
+      $('correction-id').textContent = c.correctionId;
+      $('correction-published').textContent = c.correctionPublishedAt ? beijingTime(c.correctionPublishedAt) + '（北京时间）' : '';
+      $('current-evidence-link').setAttribute('href', c.evidenceUrl || ('/evidence/' + c.snapshotId));
+    } else {
+      $('correction-chip').hidden = true;
+      $('current-evidence-link').setAttribute('href', c.evidenceUrl || ('/evidence/' + c.snapshotId));
+    }
+    $('current-oldnotice-link').setAttribute('href', '/notice/' + d.agendaId);
+    renderMaterials(d.materials);
+    var box = $('current-conclusion');
+    box.hidden = false;
+    box.setAttribute('data-confirmed', 'true');
+    show('current-conclusion');
+    mark('confirmedTtcMs');
+    $('metric-line').textContent = '页面内确认结论渲染耗时 ' + METRICS.confirmedTtcMs + ' ms（自导航起点）；rev=' + d.rev + '；scope=current-light';
+  }
+
+  function renderPending(d) {
+    $('agenda-title').textContent = d.agendaTitle;
+    $('agenda-id').textContent = d.agendaId;
+    $('business-name').textContent = '办理事项：' + d.businessName;
+    $('venue').textContent = '地点：' + d.venue;
+    if (d.pending) {
+      $('pending-detail').textContent = '更正 ' + d.pending.correctionId + '（' + d.pending.fromClock + ' → ' + d.pending.toClock
+        + '）已接收，正在核实；主持人确认发布前，本入口不显示已确认时刻。请稍候，页面自动刷新。';
+    }
+    show('current-pending');
+    mark('pendingTtsMs');
+    $('metric-line').textContent = '等待提示渲染耗时 ' + METRICS.pendingTtsMs + ' ms；state=pending；rev=' + d.rev;
+  }
+
+  function renderError(msg) {
+    $('error-detail').textContent = msg || '网络或服务异常，请稍后重试。';
+    show('current-error');
+    mark('errorAtMs');
+  }
+
+  function scheduleRefresh(delay) {
+    clearTimeout(refreshTimer);
+    refreshTimer = setTimeout(loadCurrent, delay || 2000);
+  }
+
+  async function loadCurrent() {
+    if (inflight) return;
+    inflight = true;
+    try {
+      var ctrl = new AbortController();
+      var timeout = setTimeout(function () { ctrl.abort(); }, 8000);
+      var res = await fetch(API_BASE + '/api/correction/current?agendaId=' + encodeURIComponent(AGENDA_ID), {
+        headers: { Accept: 'application/json' }, signal: ctrl.signal, cache: 'no-store',
+      });
+      clearTimeout(timeout);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      var d = await res.json();
+      lastRev = d.rev;
+      if (d.state === 'confirmed' && d.conclusion) {
+        renderConfirmed(d);
+        // 已确认后仍轻量轮询版本，接收后续更正（旧标签场景）。
+        scheduleRefresh(2000);
+      } else {
+        renderPending(d);
+        scheduleRefresh(1000);
+      }
+    } catch (err) {
+      renderError('当前结论获取失败：' + (err && err.name === 'AbortError' ? '请求超时' : err.message) + '。请检查服务后重试。');
+      scheduleRefresh(3000);
+    } finally {
+      inflight = false;
+    }
+  }
+
+  async function pollVersion() {
+    try {
+      var res = await fetch(API_BASE + '/api/correction/version?agendaId=' + encodeURIComponent(AGENDA_ID), { cache: 'no-store' });
+      if (res.ok) {
+        var v = await res.json();
+        if (lastRev !== null && v.rev !== lastRev) loadCurrent();
+      }
+    } catch (_) { /* 轮询失败不打断当前结论 */ }
+  }
+
+  $('current-retry').addEventListener('click', function () {
+    show('current-loading');
+    loadCurrent();
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') loadCurrent();
+  });
+  window.addEventListener('pageshow', function () { loadCurrent(); });
+  setInterval(pollVersion, 2000);
+
+  METRICS.agendaId = AGENDA_ID;
+  loadCurrent();
+})();
+</script>
+</body>
+</html>
